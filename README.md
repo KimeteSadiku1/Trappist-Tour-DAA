@@ -381,29 +381,55 @@ Trappist-Tour-DAA/
 ```
  
 ---
- 
 ## 12. Si ekzekutohet
- 
+
+### Instalimi i bibliotekave dhe testimi
+
 ```bash
 pip install -r requirements.txt
-python tests.py            # 6 teste, duhet të kalojnë të gjitha
+python tests.py
 ```
- 
-Ekzekutimi i plotë (Beam $W=8$, rreth 14 minuta në një makinë me 4 bërthama):
- 
+
+Të gjashtë testet duhet të kalojnë me sukses.
+
+### Ekzekutimi i plotë dhe krahasimi i algoritmeve
+
 ```python
+import time
 import compare, solver, plots
- 
-tcaps = [50, 100, 150, 200, 250, 300, 350, 400]
-tours = compare.run_beam(8, tcaps)
-front = solver.pareto_front(tours)
- 
-print("HV =", round(solver.hypervolume(front)))
-solver.save_submission(front)                 # shkruan submission.json
-plots.plot_pareto(front)                      # pareto_front.png
-plots.plot_tour(front[len(front) // 2][2])    # tour.png
+
+if __name__ == "__main__":
+    tcaps = [50, 100, 150, 200, 250, 300, 350, 400]
+
+    t0 = time.time()
+    tours = compare.run_beam(8, tcaps)
+    minutes = (time.time() - t0) / 60
+
+    front = solver.pareto_front(tours)
+
+    print("Tour-e:", len(tours))
+    print("Pika ne front:", len(front))
+    print("HV =", round(solver.hypervolume(front)))
+    print("Submission:", solver.save_submission(front))
+
+    plots.plot_pareto(front)
+    plots.plot_tour(front[len(front) // 2][2])
+
+    table = compare.run_all(tcaps, tours, minutes)
+    compare.print_table(table)
+    compare.plot_table(table)
 ```
- 
-Krahasimi i plotë i 4 algoritmeve: `compare.run_all(tcaps, tours, minutes)`.
-Në Windows, `multiprocessing` kërkon që kodi të thirret brenda `if __name__ == "__main__":`.
- 
+
+### Rezultatet e pritshme
+
+- Tour-e të pranueshme: 64
+- Pika në frontin Pareto: 22
+- Hypervolume: 3,119,816
+- Zgjidhje në submission.json: 16
+
+Koha e ekzekutimit dhe rezultatet numerike mund të
+ndryshojnë në varësi të mjedisit të ekzekutimit.
+
+Në Windows, multiprocessing kërkon që kodi të
+ekzekutohet nga një skedar Python brenda
+`if __name__ == "__main__":`.
